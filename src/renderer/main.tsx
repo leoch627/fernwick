@@ -5,6 +5,7 @@ import type { Command, Preferences } from '../shared/schema';
 import { messages, type ErrorCode } from '../shared/errors';
 import { previewBridge } from './preview';
 import { isWails, wailsBridge } from './wails';
+import { Cosmos, ReactorRings, type CosmosMode } from './cosmos';
 import './style.css';
 declare global { interface Window { starrail?: ClientBridge; } }
 const bridge = window.starrail ?? (isWails() ? wailsBridge() : previewBridge());
@@ -36,8 +37,19 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] ?? paths.info}</svg>;
 }
 function BrandMark({ size = 32 }: { size?: number }) {
-  // Drawn in the theme's two accents: pink to sky blue (三月七), lavender to violet (黑塔).
-  return <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="brand-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: 'var(--accent-2)' }}/><stop offset="1" style={{ stopColor: 'var(--accent)' }}/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#brand-mark)"/><path d="m21 7 2.5 10L34 20l-10.5 3L21 33l-3-10L8 20l10-3z" style={{ fill: 'var(--on-accent)' }}/></svg>;
+  // A four-pointed star of starlight gold inside an orbit, on a deep-space tile.
+  const id = `brand-${size}`;
+  return <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+    <defs>
+      <radialGradient id={`${id}-sky`} cx=".5" cy=".3" r=".8"><stop offset="0" stopColor="#2a2f6b"/><stop offset="1" stopColor="#070918"/></radialGradient>
+      <linearGradient id={`${id}-star`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6dc"/><stop offset=".55" stopColor="#efcd8c"/><stop offset="1" stopColor="#b98a3e"/></linearGradient>
+    </defs>
+    <rect width="40" height="40" rx="12" fill={`url(#${id}-sky)`}/>
+    <rect x=".5" y=".5" width="39" height="39" rx="11.5" fill="none" stroke="rgb(239 205 140 / .35)"/>
+    <ellipse cx="20" cy="20" rx="15" ry="6" fill="none" stroke="rgb(121 184 255 / .55)" strokeWidth=".9" transform="rotate(-24 20 20)"/>
+    <path d="m20 6 2.6 10.4L33 20l-10.4 2.6L20 34l-2.6-11.4L7 20l10.4-3.6z" fill={`url(#${id}-star)`}/>
+    <circle cx="32.5" cy="13.2" r="1.3" fill="#9fd0ff"/>
+  </svg>;
 }
 
 const regions: Record<string, string> = {
@@ -143,7 +155,9 @@ function Login({ state, busy, run, lastEmail }: { state: AppView; busy: string |
     : mode === 'register' ? (busy === 'register' ? '正在注册…' : '注册并登录')
     : busy === 'reset-password' ? '正在重置…' : '重置密码并登录';
   return <main className="login">
-    <BrandMark size={56}/><h1>{state.brand}</h1>
+    <div className="reactor emblem"><ReactorRings/><BrandMark size={64}/></div>
+    <h1>{state.brand}</h1>
+    <p className="eyebrow" aria-hidden="true">Secure · Swift · Boundless</p>
     {mode !== 'login' && <h2 className="login-title">{mode === 'register' ? '注册账号' : '找回密码'}</h2>}
     <form key={mode} onSubmit={submit}>
       <input name="email" type="email" aria-label="邮箱" autoComplete="username" placeholder="邮箱" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)}/>
@@ -392,7 +406,11 @@ function Home({ state, traffic, busy, run, open, prefs }: { state: AppView; traf
     <UpdateCard state={state} run={run}/>
     {state.announcement && <p className="announcement" role="note">{state.announcement}</p>}
     <section className={`power ${connected ? 'on' : working ? 'working' : ''}`}>
-      <button className="power-button" aria-label={connected || working ? '断开连接' : recovery ? '修复网络' : '连接'} onClick={toggle}><Icon name="power" size={48}/></button>
+      <div className="reactor">
+        <ReactorRings/>
+        <button className="power-button" aria-label={connected || working ? '断开连接' : recovery ? '修复网络' : '连接'} onClick={toggle}><Icon name="power" size={46}/></button>
+      </div>
+      <p className="eyebrow" aria-hidden="true">{connected ? 'Secure link · Online' : working ? (state.connection === 'Disconnecting' ? 'Powering down' : 'Establishing link') : recovery || issue ? 'System alert' : 'Standby'}</p>
       <h1 aria-live="polite">{connected ? '已连接' : working ? (state.connection === 'Disconnecting' ? '正在断开…' : '正在连接…') : recovery ? '网络需要修复' : '未连接'}</h1>
       {issue ? <p className="problem" role="status">{issue.text}{issue.action && <button className="link" onClick={() => act(issue.action!)}>{actionLabels[issue.action]}</button>}</p>
         : status && <p className="muted">{status}</p>}
@@ -400,7 +418,7 @@ function Home({ state, traffic, busy, run, open, prefs }: { state: AppView; traf
     </section>
     <button className="card node-card" onClick={() => open('nodes')}>
       <span className="flag">{shown ? flag(shown.region) : <Icon name="sparkle"/>}</span>
-      <span className="node-name"><small>线路</small><strong>{shown ? label(shown) : state.selectedNode ? '原线路已下线，请重新选择' : '自动选择'}</strong></span>
+      <span className="node-name"><small>线路<span aria-hidden="true"> · ROUTE</span></small><strong>{shown ? label(shown) : state.selectedNode ? '原线路已下线，请重新选择' : '自动选择'}</strong></span>
       {shown?.latency != null && <span className={`latency ${latencyClass(shown.latency)}`}>{Math.round(shown.latency)} ms</span>}
       <Icon name="chevron" size={18}/>
     </button>
@@ -439,14 +457,16 @@ function App() {
   const prefs = (change: Partial<Preferences>) => { if (state) void run({ type: 'preferences', preferences: { ...state.preferences, ...change } }); };
   const open = (next: 'nodes' | 'settings', reportOpen = false) => { setReport(reportOpen); setSheet(next); };
   const notice = toast && <div className="toast" role="alert"><span>{toast}</span><button className="icon-button" aria-label="关闭提示" onClick={() => setToast(null)}><Icon name="close" size={16}/></button></div>;
-  if (!state) return <div className="loading"><BrandMark size={48}/><p>{toast ?? '正在打开…'}</p></div>;
-  return <div className="app">
+  const sky: CosmosMode = state?.connection === 'Connected' ? 'on' : state && (['Preparing', 'Connecting', 'Switching', 'Reconnecting'].includes(state.connection) || busy === 'connect') ? 'working' : 'idle';
+  const backdrop = <><Cosmos mode={sky}/><div className="letterbox top" aria-hidden="true"/><div className="letterbox bottom" aria-hidden="true"/></>;
+  if (!state) return <>{backdrop}<div className="loading"><BrandMark size={56}/><p>{toast ?? '正在打开…'}</p></div></>;
+  return <>{backdrop}<div className="app">
     {/* Settings stay reachable signed out: that is when reporting, support and updates matter most. */}
     <header className={`topbar ${nativeTitle || !state.loggedIn ? 'compact' : ''}`}>{state.loggedIn && !nativeTitle && <span className="brand"><BrandMark size={24}/>{state.brand}</span>}{state.loggedIn && state.demo && <span className="chip">预览</span>}<button className="icon-button" aria-label="设置" onClick={() => open('settings')}><Icon name="settings"/></button></header>
     {state.loggedIn ? <Home state={state} traffic={traffic} busy={busy} run={run} open={open} prefs={prefs}/> : <><UpdateCard state={state} run={run}/><Login state={state} busy={busy} run={run} lastEmail={lastEmail.current}/></>}
     {sheet === 'nodes' && <NodeSheet state={state} close={() => setSheet(null)} run={run} toast={notice}/>}
     {sheet === 'settings' && <SettingsSheet state={state} busy={busy} report={report} close={() => setSheet(null)} run={run} prefs={prefs} toast={notice}/>}
     {!sheet && notice}
-  </div>;
+  </div></>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
