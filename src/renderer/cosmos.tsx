@@ -1,88 +1,65 @@
 import React, { useEffect, useRef } from 'react';
 
-/** What the sky is doing: drifting while idle, warping while a link is being made, flowing once connected. */
+/** What the light is doing: resting, gathering while a link is being made, or flowing once connected. */
 export type CosmosMode = 'idle' | 'working' | 'on';
 
-const speeds: Record<CosmosMode, number> = { idle: 0.00035, working: 0.012, on: 0.0016 };
-interface Star { x: number; y: number; z: number; pz: number; hue: number; size: number }
+interface Mote { x: number; y: number; z: number; vx: number; vy: number; phase: number }
 
 /**
- * A field of stars flying out of the reactor at the centre of the home screen. Drawn on one
- * canvas behind everything; still under prefers-reduced-motion, and paused while the window is hidden.
+ * Dust in a beam of light: a few dozen motes drifting slowly upward. While a link is being made
+ * they are drawn towards the eclipse; once it is up they take on its cold light. Still under
+ * prefers-reduced-motion; requestAnimationFrame pauses by itself while the window is hidden.
  */
 export function Cosmos({ mode }: { mode: CosmosMode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const target = useRef(speeds[mode]);
-  target.current = speeds[mode];
+  const current = useRef(mode);
+  current.current = mode;
   useEffect(() => {
     const element = canvas.current; const ctx = element?.getContext('2d');
     if (!element || !ctx) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stars: Star[] = [];
-    const spawn = (star: Star, far: boolean) => {
-      star.x = (Math.random() - .5) * 2; star.y = (Math.random() - .5) * 2;
-      star.z = far ? 1 : Math.random() * .95 + .05; star.pz = star.z;
-      star.hue = Math.random() < .18 ? 40 : Math.random() < .5 ? 220 : 260; star.size = Math.random() * .9 + .35;
+    let width = 0, height = 0, frame = 0, glow = 0, pull = 0;
+    const motes: Mote[] = [];
+    const place = (mote: Mote, anywhere: boolean) => {
+      mote.x = Math.random() * width; mote.y = anywhere ? Math.random() * height : height + 10;
+      mote.z = Math.random() * .8 + .2; mote.vx = (Math.random() - .5) * .08; mote.vy = -(Math.random() * .12 + .04); mote.phase = Math.random() * Math.PI * 2;
     };
-    for (let i = 0; i < 340; i++) { const star = {} as Star; spawn(star, false); stars.push(star); }
-    let width = 0, height = 0, ratio = 1, speed = target.current, frame = 0;
     const resize = () => {
-      ratio = Math.min(2, devicePixelRatio || 1); width = innerWidth; height = innerHeight;
+      const ratio = Math.min(2, devicePixelRatio || 1); width = innerWidth; height = innerHeight;
       element.width = width * ratio; element.height = height * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
-    // The vanishing point sits in the reactor while it is on screen, so warp lines come out of it.
-    const focus = () => {
-      const core = document.querySelector('.reactor')?.getBoundingClientRect();
-      return core && core.width ? { x: core.left + core.width / 2, y: core.top + core.height / 2 } : { x: width / 2, y: height * .4 };
-    };
-    const draw = () => {
-      speed += (target.current - speed) * .035;
-      const { x: cx, y: cy } = focus(); const scale = Math.max(width, height) * .9;
+    resize();
+    for (let i = 0; i < 44; i++) { const mote = {} as Mote; place(mote, true); motes.push(mote); }
+    const draw = (time: number) => {
+      glow += ((current.current === 'on' ? 1 : 0) - glow) * .02;
+      pull += ((current.current === 'working' ? 1 : 0) - pull) * .04;
+      const core = document.querySelector('.eclipse')?.getBoundingClientRect();
+      const cx = core && core.width ? core.left + core.width / 2 : width / 2, cy = core && core.width ? core.top + core.height / 2 : height * .35;
       ctx.clearRect(0, 0, width, height);
-      const warp = Math.min(1, speed / speeds.working);
-      for (const star of stars) {
-        star.pz = star.z; star.z -= speed;
-        if (star.z <= .02) { spawn(star, true); continue; }
-        const sx = cx + star.x / star.z * scale * .5, sy = cy + star.y / star.z * scale * .5;
-        if (sx < -50 || sx > width + 50 || sy < -50 || sy > height + 50) { spawn(star, true); continue; }
-        const px = cx + star.x / star.pz * scale * .5, py = cy + star.y / star.pz * scale * .5;
-        const near = 1 - star.z; const alpha = Math.min(1, near * 1.4) * (.45 + .55 * star.size);
-        const light = star.hue === 40 ? '92%' : '88%';
-        ctx.strokeStyle = ctx.fillStyle = `hsla(${star.hue}, 90%, ${light}, ${alpha})`;
-        const radius = star.size * (.35 + near * 1.5);
-        if (warp > .08) {
-          ctx.lineWidth = radius * 1.4; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(px - (sx - px) * warp * 6, py - (sy - py) * warp * 6); ctx.lineTo(sx, sy); ctx.stroke();
-        } else { ctx.beginPath(); ctx.arc(sx, sy, radius, 0, Math.PI * 2); ctx.fill(); }
+      for (const mote of motes) {
+        const dx = cx - mote.x, dy = cy - mote.y, distance = Math.hypot(dx, dy) || 1;
+        mote.x += mote.vx * mote.z * 4 + dx / distance * pull * 1.4 * mote.z;
+        mote.y += mote.vy * mote.z * 4 + dy / distance * pull * 1.4 * mote.z;
+        if (mote.y < -10 || mote.x < -10 || mote.x > width + 10 || pull > .2 && distance < 70) place(mote, false);
+        const twinkle = .55 + .45 * Math.sin(time / 1400 + mote.phase);
+        const alpha = (.06 + .3 * mote.z) * twinkle * (1 + glow * .6);
+        const r = 200 + 30 * glow, g = 210 + 20 * glow;
+        ctx.fillStyle = `rgba(${r}, ${g}, 255, ${Math.min(1, alpha)})`;
+        ctx.beginPath(); ctx.arc(mote.x, mote.y, .5 + mote.z * 1.1, 0, Math.PI * 2); ctx.fill();
       }
       if (!still) frame = requestAnimationFrame(draw);
     };
-    resize(); draw();
+    frame = requestAnimationFrame(draw);
     addEventListener('resize', resize);
     return () => { cancelAnimationFrame(frame); removeEventListener('resize', resize); };
   }, []);
   return <div className={`cosmos ${mode}`} aria-hidden="true">
-    <div className="nebula"/>
+    <div className="beam"/>
     <canvas ref={canvas}/>
-    <div className="vignette"/>
   </div>;
 }
 
-/** Rings drawn around the connect button: a tick dial, two counter-rotating orbits and an energy arc. */
-export function ReactorRings() {
-  const ticks = Array.from({ length: 72 }, (_, i) => {
-    const angle = i / 72 * Math.PI * 2, long = i % 6 === 0;
-    const r1 = long ? 88 : 90, r2 = 94;
-    return <line key={i} x1={100 + Math.cos(angle) * r1} y1={100 + Math.sin(angle) * r1} x2={100 + Math.cos(angle) * r2} y2={100 + Math.sin(angle) * r2} className={long ? 'long' : ''}/>;
-  });
-  return <svg className="reactor-rings" viewBox="0 0 200 200" aria-hidden="true">
-    <defs>
-      <linearGradient id="reactor-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="arc-a"/><stop offset="1" className="arc-b"/></linearGradient>
-    </defs>
-    <g className="dial">{ticks}</g>
-    <circle className="orbit outer" cx="100" cy="100" r="82"/>
-    <circle className="orbit inner" cx="100" cy="100" r="75"/>
-    <circle className="energy" cx="100" cy="100" r="82" pathLength="100"/>
-    <g className="satellite"><circle cx="100" cy="18" r="2.6"/></g>
-  </svg>;
+/** The light around the eclipse: a rim of corona, its bloom, and the bright point of the diamond ring. */
+export function Corona() {
+  return <><span className="bloom" aria-hidden="true"/><span className="corona" aria-hidden="true"/><span className="flare" aria-hidden="true"/></>;
 }

@@ -12,6 +12,8 @@ This project has no declared open-source license for its original application co
 | TypeScript | Type checking | Apache-2.0 |
 | Vite / Vitest / esbuild / tsx | Development and build | MIT (see exact installed packages) |
 | Twemoji Country Flags font (country-flag-emoji-polyfill 0.1.10) | Country flag emoji where the system draws none (Windows, Linux) | Font build MIT (Copyright (c) 2022 TalkJS); flag artwork from Twemoji, Copyright Twitter, Inc. and other contributors, CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), unmodified |
+| Geist and Geist Mono (@fontsource-variable/geist 5.3.1, @fontsource-variable/geist-mono 5.3.1) | Interface typeface for Latin text and figures, bundled | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font), unmodified |
+| Noto Sans SC (@fontsource-variable/noto-sans-sc 5.3.2) | Interface typeface for Chinese text, bundled so every system draws the same face | SIL Open Font License 1.1, Copyright Google Inc., unmodified |
 | go-winres | Windows application icon, manifest and version resources at build time | MIT |
 | Playwright Core | Browser preview tests | Apache-2.0 |
 | Go / golang.org/x/sys / golang.org/x/crypto | Desktop/helper toolchain, OS interfaces and the ciphers age uses | BSD-3-Clause; bundled license in licenses/golang-x-sys-BSD.txt |

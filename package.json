@@ -40,11 +40,14 @@
     "test:rules": "python3 -m unittest discover -s tests -p \"rules_test.py\""
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/noto-sans-sc": "5.3.2",
+    "@wailsio/runtime": "3.0.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "semver": "7.7.3",
-    "zod": "4.6.7",
-    "@wailsio/runtime": "3.0.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
