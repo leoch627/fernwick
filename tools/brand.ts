@@ -32,7 +32,6 @@ export const BrandSchema = z.object({
   downloads: z.union([https, z.array(https).min(1).max(4)]).optional(),
   publicKey: pem,
 }).strict();
-export type Brand = z.infer<typeof BrandSchema>;
 
 const origin = (url: string) => new URL(url).origin;
 const unique = (values: string[]) => [...new Set(values)];
