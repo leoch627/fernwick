@@ -1,4 +1,4 @@
-import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import development from '../config/development.json';
 import { BuildSchema, type Account, type Policy } from '../src/shared/schema';
 import { createSnapshot } from '../src/domain/authorization';
