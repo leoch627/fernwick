@@ -271,6 +271,7 @@ func run() error {
 		return errors.New("invalid embedded configuration")
 	}
 	version, _ := bundled.ReadFile("assets/version.txt")
+	core.SetVersion(strings.TrimSpace(string(version)))
 	icon, _ := bundled.ReadFile("assets/icon.png")
 	executable, err := os.Executable()
 	if err != nil {

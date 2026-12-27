@@ -6,10 +6,30 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
 )
+
+// userAgent is what the panel and the subscription log see. The panel picks the subscription
+// format by words such as "clash", "meta" or "sing" in it (the client sends an empty flag, which
+// the panel ignores), so none of them may appear here: http_test.go checks that.
+var userAgent = ClientUserAgent("0.1", runtime.GOOS, runtime.GOARCH)
+
+// SetVersion puts the application version into the User-Agent; call it before any request.
+func SetVersion(version string) {
+	userAgent = ClientUserAgent(version, runtime.GOOS, runtime.GOARCH)
+}
+
+// ClientUserAgent has the same form as the network service's (native/helper health.go).
+func ClientUserAgent(version, goos, arch string) string {
+	system := map[string]string{"windows": "Windows", "darwin": "macOS", "linux": "Linux"}[goos]
+	if system == "" {
+		system = goos
+	}
+	return "V2BoardDesktop/" + version + " (" + system + "; " + arch + ")"
+}
 
 type HTTPRequest struct {
 	URL      string
@@ -67,7 +87,7 @@ func (t *DirectHTTPSTransport) Request(ctx context.Context, input HTTPRequest) (
 		return HTTPResponse{}, NewAppError("INVALID_INPUT")
 	}
 	request.Header.Set("cache-control", "no-store")
-	request.Header.Set("user-agent", "V2BoardDesktop/0.1")
+	request.Header.Set("user-agent", userAgent)
 	for k, v := range input.Headers {
 		request.Header.Set(k, v)
 	}
