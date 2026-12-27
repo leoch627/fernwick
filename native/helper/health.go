@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -141,7 +142,7 @@ func controlRequest(ctx context.Context, input *ControlRequest, physical Interfa
 		}
 		request.Header.Set(name, value)
 	}
-	request.Header.Set("User-Agent", "v2board-client/"+build.Version)
+	request.Header.Set("User-Agent", clientUserAgent(runtime.GOOS, runtime.GOARCH))
 	request.Header.Set("Accept-Encoding", "identity")
 	response, e := client.Do(request)
 	if e != nil {
@@ -162,6 +163,16 @@ func controlRequest(ctx context.Context, input *ControlRequest, physical Interfa
 		}
 	}
 	return &ControlResponse{Status: response.StatusCode, Headers: headers, Body: string(data)}, nil
+}
+
+// clientUserAgent has the same form as the app's own requests (desktop/core http.go), and the same
+// rule: no word the panel picks a subscription format by.
+func clientUserAgent(goos, arch string) string {
+	system := map[string]string{"windows": "Windows", "darwin": "macOS", "linux": "Linux"}[goos]
+	if system == "" {
+		system = goos
+	}
+	return "V2BoardDesktop/" + build.Version + " (" + system + "; " + arch + ")"
 }
 func resolvePhysical(ctx context.Context, host string, physical Interface) (string, error) {
 	if ip := net.ParseIP(host); ip != nil {
