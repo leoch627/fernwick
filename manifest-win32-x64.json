@@ -1,0 +1,15 @@
+[
+  {
+    "file": "starrail-network-1.0.1-windows-x64.exe",
+    "platform": "win32",
+    "arch": "x64",
+    "format": "nsis",
+    "bytes": 17819029,
+    "sha256": "4910cf211b1e6a4898407781c1cb71842e31671692002db27bee39ced5da2754",
+    "unpackedBytes": 59943591,
+    "minimumOS": "10.0.17763",
+    "coreVersion": "26.10.31",
+    "coreSha256": "d5b558191cccb1e92a5772b68b8cab67717b26f634b0f15153215f65ae982a7e",
+    "signatureIdentity": "unsigned"
+  }
+]

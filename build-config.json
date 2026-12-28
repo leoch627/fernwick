@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "productId": "starrail-network",
+  "appId": "work.starrail.client",
+  "name": "StarRail Network",
+  "environment": "production",
+  "channel": "stable",
+  "tenantId": "starrail-network",
+  "adapterId": "v2board-explicit-v1",
+  "deploymentVerified": true,
+  "subscriptionFormatId": "v2ray-uri-base64-v1",
+  "apiEndpoints": [
+    {
+      "id": "primary",
+      "baseUrl": "https://api.starrail.work",
+      "priority": 10
+    },
+    {
+      "id": "backup",
+      "baseUrl": "https://host.leiterup.de",
+      "priority": 20
+    }
+  ],
+  "trustedSubscriptionOrigins": [
+    "https://api.starrail.work",
+    "https://host.leiterup.de",
+    "https://sub.starrail.us"
+  ],
+  "trustedWebOrigins": [
+    "https://api.starrail.work",
+    "https://host.leiterup.de",
+    "https://www.starrail.work",
+    "https://go.crisp.chat",
+    "https://api.songtransfer.net",
+    "https://api.cafe-starrail.ir",
+    "https://download.songtransfer.net"
+  ],
+  "trustedResourceOrigins": [
+    "https://download.songtransfer.net"
+  ],
+  "policyUrls": [
+    "https://api.songtransfer.net/v1/policy",
+    "https://api.cafe-starrail.ir/v1/policy"
+  ],
+  "updateFeedUrls": [
+    "https://api.songtransfer.net/v1/release",
+    "https://api.cafe-starrail.ir/v1/release"
+  ],
+  "trustedUpdateOrigins": [
+    "https://download.songtransfer.net"
+  ],
+  "links": {
+    "website": "https://www.starrail.work/",
+    "renew": "https://www.starrail.work/",
+    "help": "https://www.starrail.work/",
+    "support": "https://go.crisp.chat/chat/embed/?website_id=e1bee65a-29ce-412b-b653-1e309aa1a63a"
+  },
+  "policyKeys": {
+    "key-1": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjUrSh591BtS8LyxlvGABsPHHTxmYQQs4/WdRIGDdtRk=\n-----END PUBLIC KEY-----"
+  },
+  "updateKeys": {
+    "key-1": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjUrSh591BtS8LyxlvGABsPHHTxmYQQs4/WdRIGDdtRk=\n-----END PUBLIC KEY-----"
+  },
+  "protocolCapabilities": [
+    "vless-tls",
+    "vless-reality",
+    "vmess-ws-tls",
+    "trojan-tls",
+    "shadowsocks-aead"
+  ],
+  "nodeCapabilitiesConfirmed": true,
+  "allowUnverifiedNodeTrials": false,
+  "healthTargets": [
+    {
+      "url": "https://cp.cloudflare.com/generate_204",
+      "status": 204,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureDomain": "cloudflare"
+    },
+    {
+      "url": "https://www.gstatic.com/generate_204",
+      "status": 204,
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureDomain": "google"
+    }
+  ],
+  "hardLimits": {
+    "startupNetworkBudgetSec": 20,
+    "networkTransactionSec": 15,
+    "maxSnapshotAgeSec": 604800,
+    "subscriptionDecodedMaxBytes": 10485760,
+    "subscriptionMaxNodes": 5000
+  }
+}
