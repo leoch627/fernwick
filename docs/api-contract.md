@@ -40,6 +40,8 @@
 
 订阅请求带 `X-Age-Public-Key: age1…`，与 mihomo proxy-provider 的 `age-secret-key` 约定一致：面板认识这个头时，用其中的 x25519 公钥把整个响应体加密成 age-encryption.org/v1 的 ASCII armor（`-----BEGIN AGE ENCRYPTED FILE-----`），客户端解密后得到同一份 `v2ray-uri-base64-v1` 内容。密钥对每次请求现生成，只在内存里，不落盘。面板不认识这个头时照常返回明文，客户端照常读取；armor 解不开（密钥不符、截断、明文超过 14 MiB）按 `SUBSCRIPTION_INVALID` 处理并换下一个入口。TUN 开启时经网络服务转发，服务的请求头白名单包含这个头。
 
+订阅请求还带 `X-Hwid`：首次使用时用安全随机数生成的 UUID v4，供面板统计安装数量。它不取自硬件、系统、用户或账号信息，也不同于遥测的 install 标识。值保存在应用数据目录的 `device-id` 文件（权限 0600），升级、重启、重新登录都不变；文件损坏时重新生成，无法保存时不带这个头，订阅照常获取。只有发往 `trustedSubscriptionOrigins` 的订阅请求带它，其他请求不带，重定向一律不跟随。该值不写入遥测、问题上报和诊断导出。只有主程序读写这个文件；TUN 开启时网络服务只转发请求里的这个头，不自行生成。
+
 这项选择必须在真实部署合同测试中确认；若线上分支、中间件或反向代理改变空查询参数语义，不能直接标记部署已验收。未声明额外订阅域名时会拒绝其 URL，需由开发者修改集中配置再构建。
 
 支持解析 VLESS TCP+TLS/REALITY、VMess AEAD WS+TLS、Trojan TCP+TLS 和三种 Shadowsocks AEAD。支持该提交产生的无效应空字段。`insecure=1`、非空证书固定、ECH、未知参数及未实现的传输组合不会被悄悄丢弃。

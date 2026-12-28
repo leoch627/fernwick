@@ -367,7 +367,8 @@ func run() error {
 		}
 		return info
 	})
-	var panel core.Panel = core.NewV2BoardAdapter(build, contract, core.NewObservedTransport(core.NewHelperTransport(native), telemetry))
+	var panel core.Panel = core.NewV2BoardAdapter(build, contract, core.NewObservedTransport(core.NewHelperTransport(native), telemetry)).
+		WithDeviceID(core.NewDeviceID(filepath.Join(dataDir, "device-id")))
 	var key core.KeyProvider = &systemKeyProvider{dir: dataDir, service: build.AppID}
 	if !demo {
 		forgetKeychainSession(dataDir, "session-key", filepath.Join(dataDir, "session.v2.enc"))

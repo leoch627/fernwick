@@ -222,10 +222,17 @@ type V2BoardAdapter struct {
 	build    BuildConfig
 	contract PanelContract
 	http     Transport
+	deviceID *DeviceID
 }
 
 func NewV2BoardAdapter(build BuildConfig, contract PanelContract, transport Transport) *V2BoardAdapter {
-	return &V2BoardAdapter{build, contract, transport}
+	return &V2BoardAdapter{build: build, contract: contract, http: transport}
+}
+
+// WithDeviceID makes subscription requests, and no others, name this installation.
+func (p *V2BoardAdapter) WithDeviceID(id *DeviceID) *V2BoardAdapter {
+	p.deviceID = id
+	return p
 }
 func (p *V2BoardAdapter) endpointURL(endpoint, path string) (string, error) {
 	if !p.contract.Verified {
@@ -409,10 +416,13 @@ func (p *V2BoardAdapter) FetchNodes(ctx context.Context, descriptor Subscription
 	if err != nil {
 		return "", err
 	}
-	request := HTTPRequest{URL: u, MaxBytes: subscriptionArmoredLimit}
+	request := HTTPRequest{URL: u, Headers: map[string]string{}, MaxBytes: subscriptionArmoredLimit}
 	identity := newSubscriptionIdentity()
 	if identity != nil {
-		request.Headers = map[string]string{subscriptionAgeHeader: identity.Recipient().String()}
+		request.Headers[subscriptionAgeHeader] = identity.Recipient().String()
+	}
+	if id := p.deviceID.Value(); id != "" {
+		request.Headers[subscriptionDeviceHeader] = id
 	}
 	response, err := p.http.Request(ctx, request)
 	if err != nil {
