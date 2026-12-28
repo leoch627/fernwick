@@ -40,6 +40,8 @@ func TestControlRequestWhitelist(t *testing.T) {
 		// Passing every check reaches the network, which is unavailable here.
 		{"allowed request", &ControlRequest{URL: allowed, Method: "POST", Headers: map[string]string{"Authorization": "token", "Content-Type": "application/json"}, Body: "{}"}, "CONTROL_UNAVAILABLE"},
 		{"subscription recipient", &ControlRequest{URL: allowed, Headers: map[string]string{"x-age-public-key": "age1xh86kh9v23vattr58yedspm3f57sxvnswu9krr6ns438amekx5gsd09uma"}}, "CONTROL_UNAVAILABLE"},
+		{"subscription device", &ControlRequest{URL: allowed, Headers: map[string]string{"x-hwid": "00000000-0000-4000-8000-000000000000"}}, "CONTROL_UNAVAILABLE"},
+		{"subscription device to another origin", &ControlRequest{URL: "https://127.0.0.2:1/", Headers: map[string]string{"x-hwid": "00000000-0000-4000-8000-000000000000"}}, "INVALID_INPUT"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
